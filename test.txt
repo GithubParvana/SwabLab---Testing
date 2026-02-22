@@ -1,0 +1,150 @@
+import { test, expect, chromium } from '@playwright/test';
+
+test('Positive Login Test', async ({}) => {
+  test.setTimeout(0);  // test ucun vaxtr limiti artirilir
+  const browser = await chromium.launch({headless: false});
+  const context = await browser.newContext();
+  const page = await context.newPage();
+
+  
+  await page.goto('https://www.saucedemo.com/'); // automatically goes to https://www.saucedemo.com/
+  // Test breaks when environment changes
+  // You must update many test files
+  await page.locator('[data-test="username"]').click(); // Fill the username
+  await page.locator('[data-test="username"]').fill('standard_user'); // Fill password
+  await page.locator('[data-test="password"]').click(); //Click Login Button
+  await page.locator('[data-test="password"]').fill('secret_sauce');
+  await page.locator('[data-test="login-button"]').click();
+
+  // Verify URL contains /inventory.html
+  await expect(page).toHaveURL('https://www.saucedemo.com/inventory.html'); // to check assertions;
+
+  // SauceDemo shows 6 products by default
+  // await expect(page.locator('.inventory_item')).toHaveCount(6); // .inventory_item = each product card
+  
+  const products = page.locator('.inventory_item');
+  const count = await products.count();
+  console.log('Number of products', count);
+
+  for (let i = 0; i < count; i++) {
+    await expect(products.nth(i)).toBeVisible();
+    await expect(page.locator('.inventory_item_img').first()).toBeVisible({ timeout: 2000 });
+    if (i >= 5) {
+      break;
+    }
+  }
+
+
+
+  //    >>>>>  Task - 2: Məhsul Səbətə Əlavə Etmə  <<<<<
+  
+  // await page.locator('[data-test="username"]').click();
+  // await page.locator('[data-test="username"]').fill('standard_user');
+  // await page.locator('[data-test="password"]').click();
+  // await page.locator('[data-test="password"]').fill('secret_sauce');
+  // await page.locator('[data-test="login-button"]').click();
+  
+
+  //                       ---  İlk məhsulu “Add to cart” et  ---
+  // await page.locator('[data-test="add-to-cart-sauce-labs-backpack"]').click();
+  await products.first().locator('#add-to-cart-sauce-labs-backpack').click();   // ID ilə axtarış
+  
+
+
+  //                        ---  Cart ikonundakı rəqəmi yoxla (1 olmalıdır)  ---
+  await page.locator('[data-test="shopping-cart-link"]').click();
+  const cartIcon = page.locator('.shopping_cart_badge');
+  await expect(cartIcon).toHaveText('1');
+
+
+  
+  //                     ---  Cart səhifəsinə keç  ---
+  // await page.locator('[data-test="shopping-cart-link"]').click();
+  await page.click('.shopping_cart_link');
+  await expect(page).toHaveURL(/.*cart.html/);
+
+
+  //                    ---  Məhsulun səbətdə olduğunu assert et  ---
+  const cartItem = page.locator('.cart_item');
+  await expect(cartItem).toHaveCount(1);
+
+  const firstProductName = await products
+  .first()
+  .locator('.inventory_item_name')
+  .textContent();
+
+  const cartProductName = await cartItem
+  .first()
+  .locator('.inventory_item_name')
+  .textContent();
+
+  expect(cartProductName).toBe(firstProductName);
+
+
+
+// await page.pause();
+  //      >>>>>>  Task 3:  Checkout Prosesi  <<<<<<
+
+  //   await page.locator('[data-test="username"]').click();
+  // await page.locator('[data-test="username"]').fill('standard_user');
+  // await page.locator('[data-test="password"]').click();
+  // await page.locator('[data-test="password"]').fill('secret_sauce');
+  // await page.locator('[data-test="login-button"]').click();
+  // await page.locator('[data-test="add-to-cart-sauce-labs-backpack"]').click();
+  // await page.locator('[data-test="shopping-cart-link"]').click();
+  // await page.locator('[data-test="shopping-cart-link"]').click();
+
+  // await page.locator('[data-test="checkout"]').click();
+  // await page.locator('[data-test="firstName"]').click();
+  // await page.locator('[data-test="firstName"]').press('CapsLock');
+  // await page.locator('[data-test="firstName"]').fill('U');
+  // await page.locator('[data-test="firstName"]').press('CapsLock');
+  // await page.locator('[data-test="firstName"]').fill('User');
+  // await page.locator('[data-test="lastName"]').click();
+  // await page.locator('[data-test="lastName"]').press('CapsLock');
+  // await page.locator('[data-test="lastName"]').fill('U');
+  // await page.locator('[data-test="lastName"]').press('CapsLock');
+  // await page.locator('[data-test="lastName"]').fill('User');
+  // await page.locator('[data-test="postalCode"]').click();
+  // await page.locator('[data-test="postalCode"]').press('CapsLock');
+  // await page.locator('[data-test="postalCode"]').fill('AZ000');
+  // await page.locator('[data-test="continue"]').click();
+  // await page.locator('[data-test="total-label"]').click();
+  // await page.locator('[data-test="finish"]').click();
+  // await page.locator('[data-test="complete-header"]').click();
+
+
+// Səbətə 1 məhsul əlavə et
+// Checkout düyməsini kliklə
+
+  await page.click('[data-test="checkout"]');
+  await expect(page).toHaveURL(/checkout-step-one.html/);
+  await page.fill('#first-name', 'user');
+  await page.fill('#last-name', 'user');
+
+  await page.fill('#postal-code', 'az000');
+
+  // await page.click('.shopping_cart_link');
+
+  // await page.click('.continue');
+  await page.click('[data-test="continue"]');
+
+
+  const totalPrice = page.locator('.summary_total_label');
+
+  await expect(totalPrice).toBeVisible();
+
+  await page.click('.finish');
+
+const thanksMessage = page.locator('.complete-header');
+await expect(thanksMessage).toHaveText('THANK YOU FOR YOUR ORDER');
+
+
+
+
+
+  await page.pause();
+  // await context.close();
+  // await browser.close();
+});
+

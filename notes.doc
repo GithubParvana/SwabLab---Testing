@@ -1,0 +1,32 @@
+.prettier - code formatting
+.prettierignore - this file prevents formatting unnecessary folders
+
+
+your-project/
+│
+├── tests/
+├── node_modules/
+├── playwright.config.ts
+├── package.json
+├── .prettierrc   ✅
+
+
+🔎 Why Project Root Is Correct
+
+Prettier looks for configuration files starting from:
+
+- The current file’s folder
+
+- Then moves upward
+
+- Until it finds .prettierrc
+
+- Since playwright.config.ts and your tests are inside the project root, placing .prettierrc there makes it apply to:
+
+   - All test files
+
+   - Config files
+
+   - Future files
+
+That’s the professional way.
